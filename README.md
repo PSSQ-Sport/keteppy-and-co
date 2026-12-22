@@ -9,6 +9,7 @@ Website and logo files for Keteppy & Co., an online shop for the Philippines sel
 - `site/index.html` is the page customers see, with ordering. Open it in any browser.
 - `website/build.py` makes the store page, `website/store-page.html`.
 - `website/add-ordering.py` adds the basket and ordering steps to it and makes `site/index.html`.
+- `website/shop.json` has the shop's WhatsApp number (country code first, digits only), Messenger name and social media links. Empty ones show as not connected yet.
 - `netlify.toml` tells Netlify, the web host, to show only the `site` folder.
 - `logo/logo-aqua-black-pink.png` and `.svg` are the current logo, in aqua `#5CE1E0`, black `#111111` and pink `#FF3D94`.
 - The other pictures in `logo/` are the earlier yellow and red version.
