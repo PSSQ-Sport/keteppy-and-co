@@ -1,0 +1,9 @@
+# Netlify shows only what is in the site folder. The page is already built, so there is no build command.
+[build]
+  publish = "site"
+
+# Keeps the preview out of search results. Remove this block when the real shop opens.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
