@@ -4,9 +4,12 @@ Website and logo files for Keteppy & Co., an online shop for the Philippines sel
 
 The shop is not open yet. The items on the page are samples, and ordering and payment are not set up.
 
+GitHub Pages does not allow online shops ([its rules](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)), so ordering and payment must run on another service.
+
 ## What is here
 
-- `website/index.html` is the store page. Open it in any browser.
+- `index.html` is the store page. It stays in the main folder so GitHub Pages can show it at https://pssq-sport.github.io/keteppy-and-co/ once Pages is turned on.
+- `.nojekyll` tells GitHub Pages to show the files exactly as they are.
 - `website/build.py` makes that page. Change this file, not `index.html`.
 - `logo/logo-aqua-black-pink.png` and `.svg` are the current logo, in aqua `#5CE1E0`, black `#111111` and pink `#FF3D94`.
 - The other pictures in `logo/` are the earlier yellow and red version.
@@ -17,7 +20,7 @@ The shop is not open yet. The items on the page are samples, and ordering and pa
 Needs Python 3 only:
 
 ```sh
-python3 website/build.py logo/logo-aqua-black-pink.svg website/index.html
+python3 website/build.py logo/logo-aqua-black-pink.svg index.html
 ```
 
 ## Redraw the logo
