@@ -6,11 +6,21 @@ def r(a,b,n=1):
     assert s.count(a)==n,(a,s.count(a)); s=s.replace(a,b)
 # id, sample price in pesos, has sizes
 prices={'Everyday scent':350,'Evening scent':450,'Light body spray':200,'Printed dress':600,'Casual top':300,'Wide-leg pants':500,'Tote bag':250,'Sunglasses':200,'Hair clip':50}
+# sample promo prices in pesos; these items also appear under Promotions
+promos={'Evening scent':360,'Casual top':240,'Tote bag':200}
 sized={'Printed dress','Casual top','Wide-leg pants'}
 for n,p in prices.items():
     i=n.lower().replace(' ','-')
     size=f'<label for="size-{i}">Size</label><select id="size-{i}"><option>S<option selected>M<option>L<option>XL</select>' if n in sized else ''
-    r(f'<h3>{n}</h3><p>Sample item. Photo and price coming soon.</p>',f'<h3>{n}</h3><p><strong>₱{p}</strong> sample price</p><div class="buy">{size}<button class="btn add" data-n="{n}" data-p="{p}" aria-label="Add {n} to basket">Add</button></div>')
+    q=promos.get(n)
+    price=f'<s aria-label="Old price ₱{p}">₱{p}</s> <strong>₱{q}</strong> sample promo price' if q else f'<strong>₱{p}</strong> sample price'
+    was=f' data-was="{p}"' if q else ''
+    r(f'<h3>{n}</h3><p>Sample item. Photo and price coming soon.</p>',f'<h3>{n}</h3><p>{price}</p><div class="buy">{size}<button class="btn add" data-n="{n}" data-p="{q or p}"{was} aria-label="Add {n} to basket">Add</button></div>')
+# the Promotions section repeats the promo items' cards, with their own ids for the size boxes
+cards=[next(c for c in re.findall(r'<li>.*?</li>',s) if f'<h3>{n}</h3>' in c) for n in promos]
+cards=''.join(c.replace('"size-','"promo-size-').replace('<div><h3>','<div><span class="tag">Promo</span><h3>') for c in cards)
+r('<section id="perfumes"',f'<section id="promotions" class="band"><div class="in"><header><h2>Promotions</h2><p>Sample promos to show how this will look. The promo price is used in your basket.</p></header><ul>{cards}</ul></div></section><section id="perfumes"')
+r('<a href="#perfumes">Perfumes</a>','<a href="#promotions">Promotions</a><a href="#perfumes">Perfumes</a>')
 r('<title>Keteppy &amp; Co.</title>','<title>Keteppy &amp; Co. order preview</title>')
 s=re.sub(r'(<meta name="claude:search" content=")[^"]*','\\1Preview of how ordering could work at Keteppy &amp; Co., a small online shop. Tap sample perfumes, clothes and accessories, see a basket with a peso total, fill in delivery details and walk through a GCash step. No order is sent and no payment is taken. Bold aqua, black and pink. Also: checkout demo, shopping cart mock-up.',s)
 r('Opening soon.</p>','</p>')
@@ -21,7 +31,9 @@ a=s.index('<section id="open"');b=s.index('</section>',a)
 s=s[:a]+'''<section id="open" class="band"><div class="in"><h2>How ordering works</h2><ol><li><b>Choose.</b> Tap the items you like and send your order to the shop as a chat message.</li><li><b>Pay.</b> Send the total by GCash.</li><li><b>Receive.</b> The shop prepares your delivery.</li></ol></div>'''+s[b:]
 r('</style>','''
 .note{background:#fff;text-align:center;padding:8px 16px;font-size:15px;font-weight:600}
-nav{position:sticky;top:0;z-index:2}section{scroll-margin-top:52px}
+nav{position:sticky;top:0;z-index:2}section{scroll-margin-top:52px}@media(max-width:620px){section{scroll-margin-top:92px}}
+#promotions{background:#fff}#promotions li:nth-child(n+2) .petal{fill:var(--p)}
+.tag{display:inline-block;background:var(--k);color:#fff;font-size:14px;font-weight:700;line-height:1.4;padding:3px 12px;border-radius:99px;margin-bottom:8px}
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #open-basket{border:0;background:var(--p);color:var(--k);font-weight:700;min-height:36px;padding:4px 14px;margin-block:4px;border-radius:99px}
 .buy{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
@@ -50,11 +62,12 @@ const blank=()=>({cart:[],step:'basket',open:false,name:'',phone:'',address:'',n
 let S=blank();
 const sub=()=>S.cart.reduce((t,i)=>t+i.p*i.q,0), total=()=>sub()+FEE;
 const label=i=>i.n+(i.s?', size '+i.s:'');
+const promo=i=>i.was?`, promo price (was ${peso(i.was)})`:'';
 const sums=()=>`<div class="sum"><span>Items</span><span>${peso(sub())}</span></div><div class="sum"><span>Delivery (sample fee)</span><span>${peso(FEE)}</span></div><div class="sum total"><span>Total</span><span>${peso(total())}</span></div>`;
-const message=()=>['New order for Keteppy & Co.','',...S.cart.map(i=>`${i.q} x ${label(i)}: ${peso(i.p*i.q)}`),`Delivery: ${peso(FEE)}`,`Total: ${peso(total())}`,'',`Name: ${S.name}`,`Mobile: ${S.phone}`,`Address: ${S.address}`,...(S.note?[`Note: ${S.note}`]:[])].join('\\n');
+const message=()=>['New order for Keteppy & Co.','',...S.cart.map(i=>`${i.q} x ${label(i)}: ${peso(i.p*i.q)}${i.was?' (promo price)':''}`),`Delivery: ${peso(FEE)}`,`Total: ${peso(total())}`,'',`Name: ${S.name}`,`Mobile: ${S.phone}`,`Address: ${S.address}`,...(S.note?[`Note: ${S.note}`]:[])].join('\\n');
 const views={
 basket:()=>['Your basket',!S.cart.length?'<p>Your basket is empty. Close this and tap Add on anything you like.</p>':
- S.cart.map((i,k)=>`<div class="row"><div><b>${esc(i.n)}</b><small>${i.s?'Size '+esc(i.s)+', ':''}${peso(i.p)} each</small></div><div class="qty"><button type="button" data-do="less" data-k="${k}" aria-label="One less ${esc(label(i))}">−</button><span>${i.q}</span><button type="button" data-do="more" data-k="${k}" aria-label="One more ${esc(label(i))}">+</button></div><b>${peso(i.p*i.q)}</b></div>`).join('')+sums()+'<button class="btn wide" type="button" data-do="details">Continue</button>'],
+ S.cart.map((i,k)=>`<div class="row"><div><b>${esc(i.n)}</b><small>${i.s?'Size '+esc(i.s)+', ':''}${peso(i.p)} each${promo(i)}</small></div><div class="qty"><button type="button" data-do="less" data-k="${k}" aria-label="One less ${esc(label(i))}">−</button><span>${i.q}</span><button type="button" data-do="more" data-k="${k}" aria-label="One more ${esc(label(i))}">+</button></div><b>${peso(i.p*i.q)}</b></div>`).join('')+sums()+'<button class="btn wide" type="button" data-do="details">Continue</button>'],
 details:()=>['Delivery details',`<form id="form" novalidate><p>This is a preview, so you can type made-up details. They are not sent to anyone.</p>
 <label for="name">Name</label><input id="name" autocomplete="name" value="${esc(S.name)}"><label for="phone">Mobile number</label><input id="phone" type="tel" autocomplete="tel" value="${esc(S.phone)}">
 <label for="address">Delivery address</label><textarea id="address" rows="3" autocomplete="street-address">${esc(S.address)}</textarea><label for="note">Note for the shop (optional)</label><input id="note" value="${esc(S.note)}">
@@ -76,7 +89,7 @@ $('panel').addEventListener('submit',e=>{e.preventDefault();
 $('open-basket').addEventListener('click',()=>go('basket'));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.matches('.add')){const n=b.dataset.n,z=b.parentElement.querySelector('select'),s=z?z.value:'',f=S.cart.find(i=>i.n===n&&i.s===s);
-  f?f.q++:S.cart.push({n,s,p:+b.dataset.p,q:1});S.step='basket';draw();b.textContent='Added';clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='Add',1200);return}
+  f?f.q++:S.cart.push({n,s,p:+b.dataset.p,was:+b.dataset.was||0,q:1});S.step='basket';draw();b.textContent='Added';clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='Add',1200);return}
  const a=b.dataset.do,k=+b.dataset.k;
  if(a==='close')$('panel').close();
  else if(a==='more'||a==='less'){S.cart[k].q+=a==='more'?1:-1;if(!S.cart[k].q)S.cart.splice(k,1);draw();(document.querySelector(`[data-do="${a}"][data-k="${k}"]`)||$('ttl')).focus()}
